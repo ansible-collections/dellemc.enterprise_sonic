@@ -72,6 +72,13 @@ class TestSonicVxlansModule(TestSonicModule):
         result = self.execute_module(changed=True)
         self.validate_config_requests()
 
+    def test_sonic_vxlans_merged_04(self):
+        set_module_args(self.fixture_data['merged_04']['module_args'])
+        self.initialize_facts_get_requests(self.fixture_data['merged_04']['existing_vxlans_config'])
+        self.initialize_config_requests(self.fixture_data['merged_04']['expected_config_requests'])
+        result = self.execute_module(changed=True)
+        self.validate_config_requests()
+
     def test_sonic_vxlans_deleted_01(self):
         set_module_args(self.fixture_data['deleted_01']['module_args'])
         self.initialize_facts_get_requests(self.fixture_data['deleted_01']['existing_vxlans_config'])

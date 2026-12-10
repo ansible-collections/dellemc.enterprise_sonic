@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - sonic_vxlans - Fix facts gathering failure when the device does not report a VXLAN tunnel qos-mode.
