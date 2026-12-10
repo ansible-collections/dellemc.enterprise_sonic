@@ -168,6 +168,47 @@ merged_03:
           VXLAN_TUNNEL_LIST:
             - name: vteptest1
 
+merged_04:
+  module_args:
+    config:
+      - name: vteptest1
+        suppress_vlan_neigh:
+          - vlan_name: Vlan7
+  existing_vxlans_config:
+    - path: 'data/sonic-vrf:sonic-vrf/VRF/VRF_LIST'
+      response:
+        code: 200
+        value:
+          'sonic-vrf:VRF_LIST':
+            - vrf_name: default
+    - path: 'data/sonic-vxlan:sonic-vxlan'
+      response:
+        code: 200
+        value:
+          'sonic-vxlan:sonic-vxlan':
+            VXLAN_TUNNEL:
+              VXLAN_TUNNEL_LIST:
+                - name: vteptest1
+                  src_ip: 1.1.1.1
+                  dscp: 30
+    - path: 'data/sonic-vxlan:sonic-vxlan/VXLAN_EVPN_NVO/VXLAN_EVPN_NVO_LIST'
+      response:
+        code: 200
+  expected_config_requests:
+    - path: 'data/sonic-vxlan:sonic-vxlan/VXLAN_TUNNEL'
+      method: patch
+      data:
+        'sonic-vxlan:VXLAN_TUNNEL':
+          VXLAN_TUNNEL_LIST:
+            - name: vteptest1
+    - path: 'data/sonic-vxlan:sonic-vxlan/SUPPRESS_VLAN_NEIGH'
+      method: patch
+      data:
+        'sonic-vxlan:SUPPRESS_VLAN_NEIGH':
+          SUPPRESS_VLAN_NEIGH_LIST:
+            - name: Vlan7
+              suppress: 'on'
+
 deleted_01:
   module_args:
     state: deleted

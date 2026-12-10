@@ -159,7 +159,9 @@ class VxlansFacts(object):
             vxlan['source_ip'] = each_tunnel.get('src_ip')
             vxlan['primary_ip'] = each_tunnel.get('primary_ip')
             vxlan['external_ip'] = each_tunnel.get('external_ip')
-            vxlan['qos_mode'] = each_tunnel.get('qos-mode')
+            qos_mode = each_tunnel.get('qos-mode')
+            if qos_mode is not None:
+                vxlan['qos_mode'] = qos_mode
             vxlan['dscp'] = each_tunnel.get('dscp')
             vxlan['evpn_nvo'] = None
             evpn_nvo = next((nvo_map['name'] for nvo_map in vxlans_evpn_nvo_list if nvo_map['source_vtep'] == vxlan['name']), None)
