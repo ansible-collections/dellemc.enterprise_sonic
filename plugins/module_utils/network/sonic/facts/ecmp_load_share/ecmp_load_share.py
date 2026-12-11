@@ -146,6 +146,11 @@ LOADSHARE_MODE_DICT_MAP = [
                 'ans_attr': 'ipv6_symmetric',
                 'cfg_attr': 'ipv6-symmetric',
                 'dft_value': False
+            },
+            {
+                'ans_attr': 'ipv6_flow_label',
+                'cfg_attr': 'ipv6-flow-label',
+                'dft_value': False
             }
         ]
     }

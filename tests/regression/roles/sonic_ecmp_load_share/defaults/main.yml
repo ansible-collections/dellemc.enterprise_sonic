@@ -63,6 +63,7 @@ sonic_ecmp_load_share_tests:
         ipv6_l4_dst_port: true
         ipv6_l4_src_port: true
         ipv6_symmetric: true
+        ipv6_flow_label: true
 
   - name: test_case_05
     description: Override loadshare mode configuration

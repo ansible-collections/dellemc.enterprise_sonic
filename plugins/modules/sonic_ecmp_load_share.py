@@ -129,6 +129,11 @@ options:
             description:
               - IPv6 symmetric hash mode.
             type: bool
+          ipv6_flow_label:
+            description:
+              - Include the IPv6 flow label in the load share hash calculation.
+            type: bool
+            version_added: 4.2.0
   state:
     description:
       - The state of the configuration after module completion.
