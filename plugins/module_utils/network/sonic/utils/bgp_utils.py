@@ -381,6 +381,17 @@ def get_peergroups(module, vrf_name):
                                 samp.update({'prefix_list_in': pfx_lst_conf['import-policy']})
                             if 'export-policy' in pfx_lst_conf and pfx_lst_conf['export-policy']:
                                 samp.update({'prefix_list_out': pfx_lst_conf['export-policy']})
+                        if 'apply-policy' in each and 'config' in each['apply-policy']:
+                            route_map = []
+                            for policy, direction in (('import-policy', 'in'), ('export-policy', 'out')):
+                                for name in each['apply-policy']['config'].get(policy) or []:
+                                    route_map.append({'name': name, 'direction': direction})
+                            if route_map:
+                                samp.update({'route_map': route_map})
+                        if 'add-paths' in each and 'config' in each['add-paths']:
+                            tx_add_paths = each['add-paths']['config'].get('tx-add-paths')
+                            if tx_add_paths:
+                                samp.update({'tx_add_paths': tx_add_paths.split(':')[-1].lower()})
                         if samp:
                             afis.append(samp)
                 if auth_pwd:

@@ -3416,3 +3416,320 @@ overridden_02:
               transport:
                 config:
                   passive-mode: false
+pg_route_map_add_paths_merged:
+  module_args:
+    config:
+      - bgp_as: 65000
+        peer_group:
+          - name: leaf
+            address_family:
+              afis:
+                - afi: ipv4
+                  safi: unicast
+                  route_map:
+                    - name: set_multipath_bandwidth
+                      direction: out
+                  tx_add_paths: tx_best_path_per_as
+                - afi: ipv6
+                  safi: unicast
+                  route_map:
+                    - name: set_multipath_bandwidth
+                      direction: out
+                  tx_add_paths: tx_best_path_per_as
+    state: merged
+  existing_bgp_config:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/config"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:config:
+            as: 65000
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/neighbors"
+      response:
+        code: 200
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:peer-groups:
+            peer-group:
+              - peer-group-name: leaf
+                config:
+                  peer-group-name: leaf
+                  peer-type: EXTERNAL
+                timers:
+                  config:
+                    connect-retry: 30
+                    minimum-advertisement-interval: 0
+                transport:
+                  config:
+                    passive-mode: false
+                afi-safis:
+                  afi-safi:
+                  - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                    config:
+                      afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                      enabled: true
+                    apply-policy:
+                      config:
+                        export-policy:
+                          - old_rm
+    - path: "data/sonic-vrf:sonic-vrf/VRF/VRF_LIST"
+      response:
+        code: 200
+        value:
+          sonic-vrf:VRF_LIST:
+            - vrf_name: default
+  expected_config_requests:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups/peer-group=leaf/afi-safis/afi-safi=openconfig-bgp-types:IPV6_UNICAST/apply-policy/config/export-policy"
+      method: "delete"
+      data:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups"
+      method: "patch"
+      data:
+        openconfig-network-instance:peer-groups:
+          peer-group:
+            - peer-group-name: leaf
+              config:
+                peer-group-name: leaf
+              afi-safis:
+                afi-safi:
+                  - afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                    config:
+                      afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                    apply-policy:
+                      config:
+                        export-policy:
+                          - set_multipath_bandwidth
+                    add-paths:
+                      config:
+                        tx-add-paths: TX_BEST_PATH_PER_AS
+                  - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                    config:
+                      afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                    apply-policy:
+                      config:
+                        export-policy:
+                          - set_multipath_bandwidth
+                    add-paths:
+                      config:
+                        tx-add-paths: TX_BEST_PATH_PER_AS
+pg_route_map_add_paths_deleted:
+  module_args:
+    config:
+      - bgp_as: 65000
+        peer_group:
+          - name: leaf
+            address_family:
+              afis:
+                - afi: ipv6
+                  safi: unicast
+                  route_map:
+                    - name: set_multipath_bandwidth
+                      direction: out
+                  tx_add_paths: tx_best_and_backup_paths
+    state: deleted
+  existing_bgp_config:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/config"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:config:
+            as: 65000
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/neighbors"
+      response:
+        code: 200
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:peer-groups:
+            peer-group:
+              - peer-group-name: leaf
+                config:
+                  peer-group-name: leaf
+                  peer-type: EXTERNAL
+                timers:
+                  config:
+                    connect-retry: 30
+                    minimum-advertisement-interval: 0
+                transport:
+                  config:
+                    passive-mode: false
+                afi-safis:
+                  afi-safi:
+                  - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                    config:
+                      afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                      enabled: true
+                    apply-policy:
+                      config:
+                        import-policy:
+                          - in_rm
+                        export-policy:
+                          - set_multipath_bandwidth
+                    add-paths:
+                      config:
+                        tx-add-paths: TX_BEST_AND_BACKUP_PATHS
+    - path: "data/sonic-vrf:sonic-vrf/VRF/VRF_LIST"
+      response:
+        code: 200
+        value:
+          sonic-vrf:VRF_LIST:
+            - vrf_name: default
+  expected_config_requests:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups/peer-group=leaf/afi-safis/afi-safi=openconfig-bgp-types:IPV6_UNICAST/apply-policy/config/export-policy"
+      method: "delete"
+      data:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups/peer-group=leaf/afi-safis/afi-safi=openconfig-bgp-types:IPV6_UNICAST/add-paths/config/tx-add-paths"
+      method: "delete"
+      data:
+pg_route_map_add_paths_replaced:
+  module_args:
+    config:
+      - bgp_as: 65000
+        peer_group:
+          - name: leaf
+            remote_as:
+              peer_type: external
+            address_family:
+              afis:
+                - afi: ipv6
+                  safi: unicast
+                  activate: true
+                  route_map:
+                    - name: new_rm
+                      direction: out
+    state: replaced
+  existing_bgp_config:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/config"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:config:
+            as: 65000
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/neighbors"
+      response:
+        code: 200
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:peer-groups:
+            peer-group:
+              - peer-group-name: leaf
+                config:
+                  peer-group-name: leaf
+                  peer-type: EXTERNAL
+                timers:
+                  config:
+                    connect-retry: 30
+                    minimum-advertisement-interval: 0
+                transport:
+                  config:
+                    passive-mode: false
+                afi-safis:
+                  afi-safi:
+                  - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                    config:
+                      afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                      enabled: true
+                    apply-policy:
+                      config:
+                        export-policy:
+                          - old_rm
+                    add-paths:
+                      config:
+                        tx-add-paths: TX_ALL_PATHS
+    - path: "data/sonic-vrf:sonic-vrf/VRF/VRF_LIST"
+      response:
+        code: 200
+        value:
+          sonic-vrf:VRF_LIST:
+            - vrf_name: default
+  expected_config_requests:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups/peer-group=leaf/afi-safis/afi-safi=openconfig-bgp-types:IPV6_UNICAST/apply-policy/config/export-policy"
+      method: "delete"
+      data:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups/peer-group=leaf/afi-safis/afi-safi=openconfig-bgp-types:IPV6_UNICAST/add-paths/config/tx-add-paths"
+      method: "delete"
+      data:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups"
+      method: "patch"
+      data:
+        openconfig-network-instance:peer-groups:
+          peer-group:
+            - peer-group-name: leaf
+              config:
+                peer-group-name: leaf
+              afi-safis:
+                afi-safi:
+                  - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                    config:
+                      afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                    apply-policy:
+                      config:
+                        export-policy:
+                          - new_rm
+pg_route_map_add_paths_merged_no_change:
+  module_args:
+    config:
+      - bgp_as: 65000
+        peer_group:
+          - name: leaf
+            address_family:
+              afis:
+                - afi: ipv6
+                  safi: unicast
+                  route_map:
+                    - name: set_multipath_bandwidth
+                      direction: out
+                  tx_add_paths: tx_best_path_per_as
+    state: merged
+  existing_bgp_config:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/config"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:config:
+            as: 65000
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/neighbors"
+      response:
+        code: 200
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/peer-groups"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:peer-groups:
+            peer-group:
+              - peer-group-name: leaf
+                config:
+                  peer-group-name: leaf
+                  peer-type: EXTERNAL
+                timers:
+                  config:
+                    connect-retry: 30
+                    minimum-advertisement-interval: 0
+                transport:
+                  config:
+                    passive-mode: false
+                afi-safis:
+                  afi-safi:
+                  - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                    config:
+                      afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                      enabled: true
+                    apply-policy:
+                      config:
+                        export-policy:
+                          - set_multipath_bandwidth
+                    add-paths:
+                      config:
+                        tx-add-paths: TX_BEST_PATH_PER_AS
+    - path: "data/sonic-vrf:sonic-vrf/VRF/VRF_LIST"
+      response:
+        code: 200
+        value:
+          sonic-vrf:VRF_LIST:
+            - vrf_name: default
+  expected_config_requests: []

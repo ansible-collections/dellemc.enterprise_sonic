@@ -118,6 +118,10 @@ deleted_tests:
                     restart_timer: 5
                   prefix_list_in: p2
                   prefix_list_out: p1
+                  route_map:
+                    - name: rmap_reg3
+                      direction: in
+                  tx_add_paths: tx_best_path_per_as
                 - afi: ipv6
                   safi: unicast
                   ip_afi:
@@ -129,6 +133,10 @@ deleted_tests:
                     restart_timer: 10
                   prefix_list_in: p1
                   prefix_list_out: p2
+                  route_map:
+                    - name: rmap_reg4
+                      direction: out
+                  tx_add_paths: tx_best_and_backup_paths
                 - afi: l2vpn
                   safi: evpn
                   prefix_list_in: p2
@@ -1082,6 +1090,30 @@ merged_tests:
                   safi: evpn
                   prefix_list_in: p2
                   prefix_list_out: p1
+
+  - name: test_case_11
+    description: Configure BGP peer-group route-map and addpath attributes
+    state: merged
+    input:
+      - bgp_as: "{{ bgp_as_1 }}"
+        peer_group:
+          - name: SPINE3
+            address_family:
+              afis:
+                - afi: ipv4
+                  safi: unicast
+                  route_map:
+                    - name: rmap_reg3
+                      direction: in
+                    - name: rmap_reg4
+                      direction: out
+                  tx_add_paths: tx_best_path_per_as
+                - afi: ipv6
+                  safi: unicast
+                  route_map:
+                    - name: rmap_reg4
+                      direction: out
+                  tx_add_paths: tx_best_and_backup_paths
 
 replaced_tasks:
   - name: test_case_replace_01

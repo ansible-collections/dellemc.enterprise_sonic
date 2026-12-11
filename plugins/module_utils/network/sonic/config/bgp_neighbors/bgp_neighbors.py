@@ -33,6 +33,7 @@ from ansible_collections.dellemc.enterprise_sonic.plugins.module_utils.network.s
     remove_empties_from_list
 )
 from ansible_collections.dellemc.enterprise_sonic.plugins.module_utils.network.sonic.utils.formatted_diff_utils import (
+    __DELETE_CONFIG,
     __DELETE_LEAFS_OR_CONFIG_IF_NO_NON_KEY_LEAF,
     __DELETE_LEAFS_THEN_CONFIG_IF_NO_NON_KEY_LEAF,
     get_new_config,
@@ -58,7 +59,8 @@ TEST_KEYS = [
     {'config': {'vrf_name': '', 'bgp_as': ''}},
     {'neighbors': {'neighbor': ''}},
     {'peer_group': {'name': ''}},
-    {'afis': {'afi': '', 'safi': ''}}
+    {'afis': {'afi': '', 'safi': ''}},
+    {'route_map': {'direction': ''}}
 ]
 
 DEFAULT_ENTRIES = [
@@ -178,6 +180,7 @@ TEST_KEYS_sort_config = [
     {'neighbors': {'__test_keys': ('neighbor',)}},
     {'peer_group': {'__test_keys': ('name',)}},
     {'afis': {'__test_keys': ('afi', 'safi')}},
+    {'route_map': {'__test_keys': ('direction',)}},
 ]
 
 
@@ -209,6 +212,7 @@ TEST_KEYS_generate_config = [
     {'neighbors': {'neighbor': '', '__delete_op': __derive_bgp_nbrs_delete_op}},
     {'peer_group': {'name': '', '__delete_op': __derive_bgp_nbrs_delete_op}},
     {'afis': {'afi': '', 'safi': '', '__delete_op': __derive_bgp_nbrs_delete_op}},
+    {'route_map': {'direction': '', '__delete_op': __DELETE_CONFIG}},
 ]
 
 
@@ -709,6 +713,25 @@ class Bgp_neighbors(ConfigBase):
                                 pfx_lst_cfg['export-policy'] = each['prefix_list_out']
                             if pfx_lst_cfg:
                                 samp['prefix-list'] = {'config': pfx_lst_cfg}
+                            if each.get('route_map'):
+                                # One route-map per direction: remove a different existing one first
+                                have_pg_af = self.find_af(have, bgp_as, vrf_name, peer_group, each['afi'], each['safi'])
+                                have_route_map = (have_pg_af or {}).get('route_map') or []
+                                del_route_map = []
+                                policy_cfg = {}
+                                for route in each['route_map']:
+                                    exist = next((r for r in have_route_map if r['direction'] == route['direction']), None)
+                                    if exist and exist['name'] != route['name']:
+                                        del_route_map.append(exist)
+                                    policy_cfg['import-policy' if route['direction'] == 'in' else 'export-policy'] = [route['name']]
+                                # replaced / overridden remove changed route-maps in their delete pass
+                                if del_route_map and self._module.params['state'] == 'merged':
+                                    del_nei = {'name': peer_group['name'],
+                                               'address_family': {'afis': [{'afi': each['afi'], 'safi': each['safi'], 'route_map': del_route_map}]}}
+                                    requests.extend(self.get_delete_specific_peergroup_param_requests(vrf_name, del_nei))
+                                samp['apply-policy'] = {'config': policy_cfg}
+                            if each.get('tx_add_paths'):
+                                samp['add-paths'] = {'config': {'tx-add-paths': each['tx_add_paths'].upper()}}
                             if samp:
                                 afi.append(samp)
 
@@ -965,9 +988,11 @@ class Bgp_neighbors(ConfigBase):
                     prefix_limit = each.get('prefix_limit')
                     prefix_list_in = each.get('prefix_list_in')
                     prefix_list_out = each.get('prefix_list_out')
+                    route_map = each.get('route_map')
+                    tx_add_paths = each.get('tx_add_paths')
                     afi_safi = afi.upper() + '_' + safi.upper()
                     afi_safi_name = 'openconfig-bgp-types:' + afi_safi
-                    if afi and safi and not any([activate, allowas_in, ip_afi, prefix_limit, prefix_list_in, prefix_list_out]):
+                    if afi and safi and not any([activate, allowas_in, ip_afi, prefix_limit, prefix_list_in, prefix_list_out, route_map, tx_add_paths]):
                         delete_path = delete_static_path + '/afi-safis/afi-safi=%s' % (afi_safi_name)
                         requests.append({'path': delete_path, 'method': DELETE})
                     else:
@@ -986,6 +1011,13 @@ class Bgp_neighbors(ConfigBase):
                             requests.append({'path': delete_path, 'method': DELETE})
                         if prefix_list_out:
                             delete_path = delete_static_path + '/afi-safis/afi-safi=%s/prefix-list/config/export-policy' % (afi_safi_name)
+                            requests.append({'path': delete_path, 'method': DELETE})
+                        for route in route_map or []:
+                            policy = 'import-policy' if route.get('direction') == 'in' else 'export-policy'
+                            delete_path = delete_static_path + '/afi-safis/afi-safi=%s/apply-policy/config/%s' % (afi_safi_name, policy)
+                            requests.append({'path': delete_path, 'method': DELETE})
+                        if tx_add_paths:
+                            delete_path = delete_static_path + '/afi-safis/afi-safi=%s/add-paths/config/tx-add-paths' % (afi_safi_name)
                             requests.append({'path': delete_path, 'method': DELETE})
                         if afi_safi == 'IPV4_UNICAST':
                             if ip_afi:
@@ -1143,7 +1175,7 @@ class Bgp_neighbors(ConfigBase):
 
     def find_af(self, have, bgp_as, vrf_name, peergroup, afi, safi):
         mat_pg = self.find_pg(have, bgp_as, vrf_name, peergroup)
-        if mat_pg and mat_pg['address_family'].get('afis', None) is not None and mat_pg['address_family'].get('afis', None) is not None:
+        if mat_pg and mat_pg.get('address_family') and mat_pg['address_family'].get('afis', None) is not None:
             mat_af = next((af for af in mat_pg['address_family']['afis'] if af['afi'] == afi and af['safi'] == safi), None)
             return mat_af
 
@@ -1158,6 +1190,10 @@ class Bgp_neighbors(ConfigBase):
             if not isinstance(obj, dict) and not isinstance(obj, list):
                 if have_obj == obj:
                     return obj
+            elif isinstance(obj, list) and obj and isinstance(obj[0], dict) and 'direction' in obj[0]:
+                # route_map: entries present in both (same direction and name)
+                return [item for item in obj if any(have_item.get('direction') == item.get('direction') and
+                                                    have_item.get('name') == item.get('name') for have_item in have_obj)] or None
             elif isinstance(obj, list):
                 traverse_list = []
                 for item in obj:
