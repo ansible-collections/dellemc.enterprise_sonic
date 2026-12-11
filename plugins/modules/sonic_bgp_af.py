@@ -74,6 +74,22 @@ options:
                 description:
                   - Enable route flap dampening if set to true
                 type: bool
+              backup_paths:
+                description:
+                  - BGP backup path options (FRR 'bestpath backup [install]').
+                  - Valid only for IPv4 and IPv6 unicast address families.
+                  - I(install) requires I(compute). Deleting I(compute) also deletes I(install).
+                type: dict
+                version_added: 4.2.0
+                suboptions:
+                  compute:
+                    description:
+                      - Enable computation of backup paths.
+                    type: bool
+                  install:
+                    description:
+                      - Install the computed backup paths in the forwarding table.
+                    type: bool
               network:
                 description:
                   - Enable routing on an IP network for each prefix provided in the network
@@ -544,6 +560,9 @@ EXAMPLES = """
               max_path:
                 ebgp: 4
                 ibgp: 5
+              backup_paths:
+                compute: true
+                install: true
               redistribute:
                 - metric: "21"
                   protocol: connected
@@ -598,6 +617,7 @@ EXAMPLES = """
 #   redistribute static route-map bb metric 26
 #   maximum-paths 4
 #   maximum-paths ibgp 5
+#   bestpath backup install
 #  !
 #  address-family l2vpn evpn
 #   advertise-svi-ip

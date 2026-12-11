@@ -2265,3 +2265,212 @@ overridden_01:
               config:
                 address-family: openconfig-types:IPV4
                 metric: 30.0
+backup_paths_merged:
+  module_args:
+    config:
+      - bgp_as: 51
+        address_family:
+          afis:
+            - afi: ipv4
+              safi: unicast
+              backup_paths:
+                compute: true
+                install: true
+            - afi: ipv6
+              safi: unicast
+              backup_paths:
+                compute: true
+                install: true
+    state: merged
+  existing_bgp_config:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:global:
+            config:
+              as: 51
+            afi-safis:
+              afi-safi:
+                - afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                  config:
+                    afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                  config:
+                    afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                  backup-paths:
+                    config:
+                      compute: true
+    - path: "data/sonic-vrf:sonic-vrf/VRF/VRF_LIST"
+      response:
+        code: 200
+        value:
+          sonic-vrf:VRF_LIST:
+            - vrf_name: default
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/table-connections"
+      response:
+        code: 200
+  expected_config_requests:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/afi-safis/afi-safi=IPV4_UNICAST/backup-paths"
+      method: "patch"
+      data:
+        openconfig-network-instance:backup-paths:
+          config:
+            compute: true
+            install: true
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/afi-safis/afi-safi=IPV6_UNICAST/backup-paths"
+      method: "patch"
+      data:
+        openconfig-network-instance:backup-paths:
+          config:
+            install: true
+backup_paths_deleted:
+  module_args:
+    config:
+      - bgp_as: 51
+        address_family:
+          afis:
+            - afi: ipv4
+              safi: unicast
+              backup_paths:
+                install: true
+            - afi: ipv6
+              safi: unicast
+              backup_paths:
+                compute: true
+    state: deleted
+  existing_bgp_config:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:global:
+            config:
+              as: 51
+            afi-safis:
+              afi-safi:
+                - afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                  config:
+                    afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                  backup-paths:
+                    config:
+                      compute: true
+                      install: true
+                - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                  config:
+                    afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                  backup-paths:
+                    config:
+                      compute: true
+                      install: true
+    - path: "data/sonic-vrf:sonic-vrf/VRF/VRF_LIST"
+      response:
+        code: 200
+        value:
+          sonic-vrf:VRF_LIST:
+            - vrf_name: default
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/table-connections"
+      response:
+        code: 200
+  expected_config_requests:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/afi-safis/afi-safi=IPV4_UNICAST/backup-paths/config/install"
+      method: "delete"
+      data:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/afi-safis/afi-safi=IPV6_UNICAST/backup-paths"
+      method: "delete"
+      data:
+backup_paths_replaced:
+  module_args:
+    config:
+      - bgp_as: 51
+        address_family:
+          afis:
+            - afi: ipv4
+              safi: unicast
+              backup_paths:
+                compute: true
+            - afi: ipv6
+              safi: unicast
+    state: replaced
+  existing_bgp_config:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:global:
+            config:
+              as: 51
+            afi-safis:
+              afi-safi:
+                - afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                  config:
+                    afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                  backup-paths:
+                    config:
+                      compute: true
+                      install: true
+                - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                  config:
+                    afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                  backup-paths:
+                    config:
+                      compute: true
+                      install: true
+    - path: "data/sonic-vrf:sonic-vrf/VRF/VRF_LIST"
+      response:
+        code: 200
+        value:
+          sonic-vrf:VRF_LIST:
+            - vrf_name: default
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/table-connections"
+      response:
+        code: 200
+  expected_config_requests:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/afi-safis/afi-safi=IPV4_UNICAST/backup-paths/config/install"
+      method: "delete"
+      data:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global/afi-safis/afi-safi=IPV6_UNICAST/backup-paths"
+      method: "delete"
+      data:
+backup_paths_merged_no_change:
+  module_args:
+    config:
+      - bgp_as: 51
+        address_family:
+          afis:
+            - afi: ipv4
+              safi: unicast
+              backup_paths:
+                compute: true
+                install: true
+    state: merged
+  existing_bgp_config:
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/protocols/protocol=BGP,bgp/bgp/global"
+      response:
+        code: 200
+        value:
+          openconfig-network-instance:global:
+            config:
+              as: 51
+            afi-safis:
+              afi-safi:
+                - afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                  config:
+                    afi-safi-name: openconfig-bgp-types:IPV4_UNICAST
+                  backup-paths:
+                    config:
+                      compute: true
+                      install: true
+                - afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+                  config:
+                    afi-safi-name: openconfig-bgp-types:IPV6_UNICAST
+    - path: "data/sonic-vrf:sonic-vrf/VRF/VRF_LIST"
+      response:
+        code: 200
+        value:
+          sonic-vrf:VRF_LIST:
+            - vrf_name: default
+    - path: "/data/openconfig-network-instance:network-instances/network-instance=default/table-connections"
+      response:
+        code: 200
+  expected_config_requests: []

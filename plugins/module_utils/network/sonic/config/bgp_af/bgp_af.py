@@ -626,6 +626,19 @@ class Bgp_af(ConfigBase):
 
         return requests
 
+    def get_modify_backup_paths_request(self, vrf_name, conf_afi, conf_safi, conf_backup_paths):
+        request = None
+        afi_safi = ("%s_%s" % (conf_afi, conf_safi)).upper()
+        url = '%s=%s/%s/' % (self.network_instance_path, vrf_name, self.protocol_bgp_path)
+        url += '%s=%s/backup-paths' % (self.afi_safi_path, afi_safi)
+        cfg = {}
+        for option in ('compute', 'install'):
+            if conf_backup_paths.get(option) is not None:
+                cfg[option] = conf_backup_paths[option]
+        if cfg:
+            request = {"path": url, "method": PATCH, "data": {'openconfig-network-instance:backup-paths': {'config': cfg}}}
+        return request
+
     def get_modify_single_af_request(self, vrf_name, conf_afi, conf_safi, conf_addr_fam):
         requests = []
 
@@ -643,6 +656,11 @@ class Bgp_af(ConfigBase):
             conf_max_path = conf_addr_fam.get('max_path', None)
             if conf_max_path:
                 request = self.get_modify_max_path_request(vrf_name, conf_afi, conf_safi, conf_max_path)
+                if request:
+                    requests.append(request)
+            conf_backup_paths = conf_addr_fam.get('backup_paths')
+            if conf_backup_paths:
+                request = self.get_modify_backup_paths_request(vrf_name, conf_afi, conf_safi, conf_backup_paths)
                 if request:
                     requests.append(request)
             conf_network = conf_addr_fam.get('network', [])
@@ -750,6 +768,11 @@ class Bgp_af(ConfigBase):
                     conf_network = conf_addr_fam.get('network', [])
                     conf_import = conf_addr_fam.get('import', None)
                     conf_aggregate = conf_addr_fam.get('aggregate_address_config')
+                    conf_backup_paths = conf_addr_fam.get('backup_paths')
+                    if conf_backup_paths:
+                        backup_paths_req = self.get_modify_backup_paths_request(vrf_name, conf_afi, conf_safi, conf_backup_paths)
+                        if backup_paths_req:
+                            requests.append(backup_paths_req)
                     if not conf_redis_arr and not conf_max_path and not conf_network and not conf_import and not conf_aggregate:
                         continue
 
@@ -991,6 +1014,30 @@ class Bgp_af(ConfigBase):
 
         return ({"path": url, "method": DELETE})
 
+    def get_delete_backup_paths_requests(self, vrf_name, conf_afi, conf_safi, conf_backup_paths, is_delete_all, mat_backup_paths):
+        """Delete backup path options that are enabled. Disabling 'compute' also disables 'install'
+        (the whole backup-paths configuration is removed)."""
+        requests = []
+        mat_backup_paths = mat_backup_paths or {}
+        delete = []
+        for option in ('compute', 'install'):
+            if conf_backup_paths.get(option) is None:
+                continue
+            if is_delete_all:
+                if conf_backup_paths[option]:
+                    delete.append(option)
+            elif mat_backup_paths.get(option) and conf_backup_paths[option] == mat_backup_paths[option]:
+                delete.append(option)
+
+        afi_safi = ("%s_%s" % (conf_afi, conf_safi)).upper()
+        url = '%s=%s/%s' % (self.network_instance_path, vrf_name, self.protocol_bgp_path)
+        url += '/%s=%s/backup-paths' % (self.afi_safi_path, afi_safi)
+        if 'compute' in delete:
+            requests.append({"path": url, "method": DELETE})
+        elif 'install' in delete:
+            requests.append({"path": url + '/config/install', "method": DELETE})
+        return requests
+
     def get_delete_address_family_request(self, vrf_name, conf_afi, conf_safi):
         request = None
 
@@ -1048,6 +1095,7 @@ class Bgp_af(ConfigBase):
             conf_adv_default_gw = conf_addr_fam.get('advertise_default_gw', None)
             conf_max_path = conf_addr_fam.get('max_path', None)
             conf_dampening = conf_addr_fam.get('dampening', None)
+            conf_backup_paths = conf_addr_fam.get('backup_paths')
             conf_network = conf_addr_fam.get('network', [])
             conf_route_adv_list = conf_addr_fam.get('route_advertise_list', [])
             conf_rd = conf_addr_fam.get('rd', None)
@@ -1074,6 +1122,8 @@ class Bgp_af(ConfigBase):
                     requests.append(self.get_delete_advertise_attribute_request(vrf_name, conf_afi, conf_safi, 'advertise-all-vni'))
                 if conf_dampening:
                     requests.append(self.get_delete_dampening_request(vrf_name, conf_afi, conf_safi))
+                if conf_backup_paths:
+                    requests.extend(self.get_delete_backup_paths_requests(vrf_name, conf_afi, conf_safi, conf_backup_paths, is_delete_all, None))
                 if conf_network:
                     requests.extend(self.get_delete_network_request(vrf_name, conf_afi, conf_safi, conf_network, is_delete_all, None))
                 if conf_adv_default_gw is not None:
@@ -1118,6 +1168,7 @@ class Bgp_af(ConfigBase):
                         mat_advt_defaut_gw = match_addr_fam.get('advertise_default_gw', None)
                         mat_max_path = match_addr_fam.get('max_path', None)
                         mat_dampening = match_addr_fam.get('dampening', None)
+                        mat_backup_paths = match_addr_fam.get('backup_paths')
                         mat_network = match_addr_fam.get('network', [])
                         mat_route_adv_list = match_addr_fam.get('route_advertise_list', None)
                         mat_rd = match_addr_fam.get('rd', None)
@@ -1131,7 +1182,7 @@ class Bgp_af(ConfigBase):
                         if (conf_adv_pip is None and not conf_adv_pip_ip and not conf_adv_pip_peer_ip and conf_adv_svi_ip is None and not conf_import
                                 and conf_adv_all_vni is None and not conf_redis_arr and conf_adv_default_gw is None and not conf_max_path and conf_dampening is
                                 None and not conf_network and not conf_route_adv_list and not conf_rd and not conf_rt_in and not conf_rt_out and not conf_vnis
-                                and not conf_aggregate and not conf_dad):
+                                and not conf_aggregate and not conf_dad and not conf_backup_paths):
                             if mat_advt_pip_ip:
                                 requests.append(self.get_delete_advertise_attribute_request(vrf_name, conf_afi, conf_safi, 'advertise-pip-ip'))
                             if mat_advt_pip_peer_ip:
@@ -1147,6 +1198,9 @@ class Bgp_af(ConfigBase):
                                 requests.append(self.get_delete_advertise_attribute_request(vrf_name, conf_afi, conf_safi, 'advertise-all-vni'))
                             if mat_dampening:
                                 requests.append(self.get_delete_dampening_request(vrf_name, conf_afi, conf_safi))
+                            if mat_backup_paths:
+                                requests.extend(self.get_delete_backup_paths_requests(vrf_name, conf_afi, conf_safi, mat_backup_paths, True,
+                                                                                      mat_backup_paths))
                             if mat_advt_defaut_gw is not None:
                                 requests.append(self.get_delete_advertise_attribute_request(vrf_name, conf_afi, conf_safi, 'advertise-default-gw'))
                             if mat_route_adv_list:
@@ -1190,6 +1244,9 @@ class Bgp_af(ConfigBase):
                                 requests.append(self.get_delete_advertise_attribute_request(vrf_name, conf_afi, conf_safi, 'advertise-all-vni'))
                             if conf_dampening and conf_dampening == mat_dampening:
                                 requests.append(self.get_delete_dampening_request(vrf_name, conf_afi, conf_safi))
+                            if conf_backup_paths and mat_backup_paths:
+                                requests.extend(self.get_delete_backup_paths_requests(vrf_name, conf_afi, conf_safi, conf_backup_paths, False,
+                                                                                      mat_backup_paths))
                             if conf_adv_default_gw is not None and conf_adv_default_gw == mat_advt_defaut_gw:
                                 requests.append(self.get_delete_advertise_attribute_request(vrf_name, conf_afi, conf_safi, 'advertise-default-gw'))
                             if conf_route_adv_list and mat_route_adv_list:
@@ -1580,6 +1637,17 @@ class Bgp_af(ConfigBase):
                             if redis_command_list:
                                 afi_command['redistribute'] = redis_command_list
 
+                    if afi_conf.get('backup_paths'):
+                        match_backup_paths = match_afi_cfg.get('backup_paths', {})
+                        backup_paths_command = {}
+                        for option in ('compute', 'install'):
+                            if afi_conf['backup_paths'].get(option) and not match_backup_paths.get(option):
+                                backup_paths_command[option] = afi_conf['backup_paths'][option]
+                        if backup_paths_command:
+                            afi_command['backup_paths'] = backup_paths_command
+                            requests.extend(self.get_delete_backup_paths_requests(vrf_name, afi, safi, backup_paths_command, False,
+                                                                                  afi_conf['backup_paths']))
+
                     if afi_conf.get('max_path'):
                         max_path_command = {}
                         match_max_path = match_afi_cfg.get('max_path', {})
@@ -1670,6 +1738,9 @@ class Bgp_af(ConfigBase):
                         address_family.setdefault('max_path', {})
                         address_family['max_path'].setdefault('ebgp', 1)
                         address_family['max_path'].setdefault('ibgp', 1)
+                        address_family.setdefault('backup_paths', {})
+                        address_family['backup_paths'].setdefault('compute', False)
+                        address_family['backup_paths'].setdefault('install', False)
                     elif afi == 'l2vpn' and safi == 'evpn':
                         address_family.setdefault('dup_addr_detection', {})
                         address_family['dup_addr_detection'].setdefault('enabled', True)
