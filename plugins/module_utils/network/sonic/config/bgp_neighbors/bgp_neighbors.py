@@ -1204,7 +1204,7 @@ class Bgp_neighbors(ConfigBase):
                         if have_item is not None:
                             if self._has_more_than_afi(have_item):
                                 return_object = self._get_common_in_dict(item, have_item)
-                                if return_object is not None:
+                                if return_object is not None and self._has_more_than_afi(return_object):
                                     traverse_list.append(return_object)
                             elif not self._has_more_than_afi(item):
                                 return_object = self._get_common_in_dict(have_item, item)

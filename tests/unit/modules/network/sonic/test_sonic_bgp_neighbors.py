@@ -144,6 +144,13 @@ class TestSonicBgpNeighborsModule(TestSonicModule):
         result = self.execute_module(changed=False)
         self.validate_config_requests()
 
+    def test_sonic_bgp_neighbors_pg_af_deleted_nothing_matches(self):
+        set_module_args(self.fixture_data['pg_af_deleted_nothing_matches']['module_args'])
+        self.initialize_facts_get_requests(self.fixture_data['pg_af_deleted_nothing_matches']['existing_bgp_config'])
+        self.initialize_config_requests(self.fixture_data['pg_af_deleted_nothing_matches']['expected_config_requests'])
+        result = self.execute_module(changed=False)
+        self.validate_config_requests()
+
     def test_sonic_bgp_neighbors_pg_route_map_add_paths_deleted_check_mode(self):
         module_args = dict(self.fixture_data['pg_route_map_add_paths_deleted']['module_args'])
         module_args['_ansible_check_mode'] = True
