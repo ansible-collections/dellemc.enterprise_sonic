@@ -83,6 +83,7 @@
     - sonic_roce
     - sonic_route_maps
     - sonic_sflow
+    - sonic_srv6
     - sonic_ssh
     - sonic_ssh_server
     - sonic_static_routes

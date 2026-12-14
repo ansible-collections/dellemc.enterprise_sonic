@@ -1,0 +1,647 @@
+---
+merged_01:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        prefix: fc00:1::/32
+        description: plane-a
+        format: usid_f3216
+        static_sids:
+        - prefix: fc00:1:1::/48
+          behavior: un
+          decap_dscp_mode: pipe
+          enable: true
+    state: merged
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+  expected_config_requests:
+  - path: data/openconfig-srv6:srv6/locators
+    method: patch
+    data:
+      openconfig-srv6:locators:
+        locator:
+        - name: LOC1
+          config: &id001
+            name: LOC1
+            prefix: fc00:1::/32
+            description: plane-a
+            format: openconfig-srv6:USID_F3216
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids
+    method: patch
+    data:
+      openconfig-srv6-static:sids:
+        sid:
+        - locator: LOC1
+          prefix: fc00:1:1::/48
+          config: &id002
+            locator: LOC1
+            prefix: fc00:1:1::/48
+            end-behavior: openconfig-srv6:UN
+            decap-dscp-mode: PIPE
+            enable: true
+merged_02:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        description: plane-b
+        static_sids:
+        - prefix: fc00:1:1::/48
+          decap_dscp_mode: uniform
+        - prefix: fc00:1:3::/48
+          behavior: un
+          enable: true
+    state: merged
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+  expected_config_requests:
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids
+    method: patch
+    data:
+      openconfig-srv6-static:sids:
+        sid:
+        - locator: LOC1
+          prefix: fc00:1:1::/48
+          config:
+            locator: LOC1
+            prefix: fc00:1:1::/48
+            enable: false
+  - path: data/openconfig-srv6:srv6/locators
+    method: patch
+    data:
+      openconfig-srv6:locators:
+        locator:
+        - name: LOC1
+          config:
+            name: LOC1
+            description: plane-b
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids
+    method: patch
+    data:
+      openconfig-srv6-static:sids:
+        sid:
+        - locator: LOC1
+          prefix: fc00:1:1::/48
+          config:
+            locator: LOC1
+            prefix: fc00:1:1::/48
+            decap-dscp-mode: UNIFORM
+            enable: true
+        - locator: LOC1
+          prefix: fc00:1:3::/48
+          config:
+            locator: LOC1
+            prefix: fc00:1:3::/48
+            end-behavior: openconfig-srv6:UN
+            enable: true
+merged_no_change:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        prefix: FC00:0001::/32
+        description: plane-a
+        format: usid_f3216
+        static_sids:
+        - prefix: fc00:0001:0001::/48
+          behavior: un
+          decap_dscp_mode: pipe
+          enable: true
+    state: merged
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+  expected_config_requests: []
+merged_prefix_change_with_sids:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        prefix: fc00:9::/32
+    state: merged
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+  expected_config_requests: []
+merged_invalid_prefix:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        prefix: 10.0.0.0/8
+    state: merged
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+  expected_config_requests: []
+replaced_01:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        prefix: fc00:9::/32
+        format: usid_f3216
+        static_sids:
+        - prefix: fc00:9:1::/48
+          behavior: un
+          enable: true
+    state: replaced
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+            - name: LOC2
+              config: &id004
+                name: LOC2
+                prefix: fc00:2::/32
+              state:
+                name: LOC2
+                prefix: fc00:2::/32
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+              - locator: LOC1
+                prefix: fc00:1:2::/48
+                config: &id003
+                  locator: LOC1
+                  prefix: fc00:1:2::/48
+                  end-behavior: openconfig-srv6:UN
+                  enable: true
+              - locator: LOC2
+                prefix: fc00:2:1::/48
+                config: &id005
+                  locator: LOC2
+                  prefix: fc00:2:1::/48
+                  end-behavior: openconfig-srv6:END
+                  flavor: openconfig-srv6:F.NONE
+                  enable: false
+  expected_config_requests:
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC1,fc00:1:1::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC1,fc00:1:2::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators/locator=LOC1/config/description
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators
+    method: patch
+    data:
+      openconfig-srv6:locators:
+        locator:
+        - name: LOC1
+          config:
+            name: LOC1
+            prefix: fc00:9::/32
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids
+    method: patch
+    data:
+      openconfig-srv6-static:sids:
+        sid:
+        - locator: LOC1
+          prefix: fc00:9:1::/48
+          config:
+            locator: LOC1
+            prefix: fc00:9:1::/48
+            end-behavior: openconfig-srv6:UN
+            enable: true
+replaced_02:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        prefix: fc00:1::/32
+        description: plane-a
+        format: usid_f3216
+        static_sids:
+        - prefix: fc00:1:1::/48
+          behavior: un
+          enable: true
+    state: replaced
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+              - locator: LOC1
+                prefix: fc00:1:2::/48
+                config: *id003
+  expected_config_requests:
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids
+    method: patch
+    data:
+      openconfig-srv6-static:sids:
+        sid:
+        - locator: LOC1
+          prefix: fc00:1:1::/48
+          config:
+            locator: LOC1
+            prefix: fc00:1:1::/48
+            enable: false
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC1,fc00:1:2::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC1,fc00:1:1::%2F48/config/decap-dscp-mode
+    method: delete
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids
+    method: patch
+    data:
+      openconfig-srv6-static:sids:
+        sid:
+        - locator: LOC1
+          prefix: fc00:1:1::/48
+          config:
+            locator: LOC1
+            prefix: fc00:1:1::/48
+            enable: true
+overridden_01:
+  module_args:
+    config:
+      locators:
+      - name: LOC3
+        prefix: fc00:3::/32
+        format: usid_f3216
+    state: overridden
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+            - name: LOC2
+              config: *id004
+              state:
+                name: LOC2
+                prefix: fc00:2::/32
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+              - locator: LOC2
+                prefix: fc00:2:1::/48
+                config: *id005
+  expected_config_requests:
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC1,fc00:1:1::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC2,fc00:2:1::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators/locator=LOC1
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators/locator=LOC2
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators
+    method: patch
+    data:
+      openconfig-srv6:locators:
+        locator:
+        - name: LOC3
+          config:
+            name: LOC3
+            prefix: fc00:3::/32
+            format: openconfig-srv6:USID_F3216
+overridden_no_change:
+  module_args:
+    config:
+      locators:
+      - name: LOC2
+        prefix: fc00:2::/32
+        static_sids:
+        - prefix: fc00:2:1::/48
+          behavior: end
+          flavor: none
+          enable: false
+    state: overridden
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC2
+              config: *id004
+              state:
+                name: LOC2
+                prefix: fc00:2::/32
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC2
+                prefix: fc00:2:1::/48
+                config: *id005
+  expected_config_requests: []
+deleted_01:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        description: plane-a
+        format: uncompressed
+        static_sids:
+        - prefix: fc00:1:2::/48
+        - prefix: fc00:1:1::/48
+          enable: true
+      - name: LOC2
+      - name: LOC9
+    state: deleted
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+            - name: LOC2
+              config: *id004
+              state:
+                name: LOC2
+                prefix: fc00:2::/32
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+              - locator: LOC1
+                prefix: fc00:1:2::/48
+                config: *id003
+              - locator: LOC2
+                prefix: fc00:2:1::/48
+                config: *id005
+  expected_config_requests:
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids
+    method: patch
+    data:
+      openconfig-srv6-static:sids:
+        sid:
+        - locator: LOC1
+          prefix: fc00:1:1::/48
+          config:
+            locator: LOC1
+            prefix: fc00:1:1::/48
+            enable: false
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC1,fc00:1:2::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC2,fc00:2:1::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators/locator=LOC1/config/description
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators/locator=LOC2
+    method: delete
+deleted_all:
+  module_args:
+    config: null
+    state: deleted
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+            - name: LOC2
+              config: *id004
+              state:
+                name: LOC2
+                prefix: fc00:2::/32
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+              - locator: LOC2
+                prefix: fc00:2:1::/48
+                config: *id005
+  expected_config_requests:
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC1,fc00:1:1::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/openconfig-srv6-static:static/sids/sid=LOC2,fc00:2:1::%2F48
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators/locator=LOC1
+    method: delete
+  - path: data/openconfig-srv6:srv6/locators/locator=LOC2
+    method: delete
+deleted_prefix_with_sids:
+  module_args:
+    config:
+      locators:
+      - name: LOC1
+        prefix: fc00:1::/32
+    state: deleted
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+              max-sids-supported: 64
+          locators:
+            locator:
+            - name: LOC1
+              config: *id001
+              state:
+                name: LOC1
+                prefix: fc00:1::/32
+                description: plane-a
+                format: openconfig-srv6:USID_F3216
+                status: ok
+          openconfig-srv6-static:static:
+            sids:
+              sid:
+              - locator: LOC1
+                prefix: fc00:1:1::/48
+                config: *id002
+  expected_config_requests: []
+deleted_no_config:
+  module_args:
+    config: null
+    state: deleted
+  existing_srv6_config:
+  - path: data/openconfig-srv6:srv6
+    response:
+      code: 200
+      value:
+        openconfig-srv6:srv6:
+          global:
+            state:
+              enable: true
+  expected_config_requests: []

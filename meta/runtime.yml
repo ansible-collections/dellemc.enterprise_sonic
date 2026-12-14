@@ -158,6 +158,8 @@ plugin_routing:
       redirect: dellemc.enterprise_sonic.sonic_sflow
     ssh:
       redirect: dellemc.enterprise_sonic.sonic_ssh
+    srv6:
+      redirect: dellemc.enterprise_sonic.sonic_srv6
     ssh_server:
       redirect: dellemc.enterprise_sonic.sonic_ssh_server
     static_routes:

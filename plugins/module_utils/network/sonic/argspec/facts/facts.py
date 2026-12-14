@@ -104,7 +104,8 @@ class FactsArgs(object):  # pylint: disable=R0903
         'evpn_esi_multihome',
         'ssh_server',
         'ecmp_load_share',
-        'fbs_interfaces'
+        'fbs_interfaces',
+        'srv6'
     ]
 
     argument_spec = {

@@ -1,0 +1,11 @@
+---
+- name: "Preparations for test"
+  ansible.builtin.include_tasks: preparation.yaml
+
+- name: "Test started ..."
+  ansible.builtin.include_tasks: tasks_template.yaml
+  loop: "{{ sonic_srv6_tests }}"
+  when: item.static_sids_test is not defined or sonic_srv6_static_sids_supported | bool
+
+- name: "Cleanup"
+  ansible.builtin.include_tasks: preparation.yaml

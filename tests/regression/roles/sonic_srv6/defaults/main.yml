@@ -1,0 +1,100 @@
+---
+ansible_connection: httpapi
+
+# Static SIDs need a platform with SRv6 SID support (SONiC VS supports 0 SIDs).
+# Set to false to run only the locator test cases.
+sonic_srv6_static_sids_supported: true
+
+sonic_srv6_tests:
+  - name: test_case_01
+    description: Initial configuration of SRv6 locators
+    state: merged
+    input:
+      locators:
+        - name: LOC1
+          prefix: fc00:1::/32
+          description: locator one
+          format: usid_f3216
+        - name: LOC2
+          prefix: fc00:2::/32
+
+  - name: test_case_02
+    description: Update SRv6 locator attributes
+    state: merged
+    input:
+      locators:
+        - name: LOC1
+          description: locator one updated
+        - name: LOC2
+          prefix: fc00:22::/32
+          format: usid_f3216
+
+  - name: test_case_03
+    description: Add SRv6 static SIDs
+    static_sids_test: true
+    state: merged
+    input:
+      locators:
+        - name: LOC1
+          static_sids:
+            - prefix: fc00:1:1::/48
+              behavior: un
+              decap_dscp_mode: pipe
+              enable: true
+            - prefix: fc00:1:2::/48
+              behavior: un
+              enable: true
+
+  - name: test_case_04
+    description: Change the decap DSCP mode of an enabled SRv6 static SID
+    static_sids_test: true
+    state: merged
+    input:
+      locators:
+        - name: LOC1
+          static_sids:
+            - prefix: fc00:1:1::/48
+              decap_dscp_mode: uniform
+
+  - name: test_case_05
+    description: Delete SRv6 attributes and a static SID
+    state: deleted
+    input:
+      locators:
+        - name: LOC1
+          description: locator one updated
+          static_sids:
+            - prefix: fc00:1:2::/48
+
+  - name: test_case_06
+    description: Replace an SRv6 locator
+    state: replaced
+    input:
+      locators:
+        - name: LOC2
+          prefix: fc00:23::/32
+          description: locator two
+
+  - name: test_case_07
+    description: Override SRv6 configuration
+    state: overridden
+    input:
+      locators:
+        - name: LOC3
+          prefix: fc00:3::/32
+          format: usid_f3216
+        - name: LOC4
+          prefix: fc00:4::/32
+          description: locator four
+
+  - name: test_case_08
+    description: Delete an SRv6 locator
+    state: deleted
+    input:
+      locators:
+        - name: LOC4
+
+  - name: test_case_09
+    description: Delete all SRv6 configuration
+    state: deleted
+    input: {}

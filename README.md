@@ -110,6 +110,7 @@ Name | Description
 [**sonic_route_maps**](https://github.com/ansible-collections/dellemc.enterprise_sonic/blob/main/docs/dellemc.enterprise_sonic.sonic_route_maps_module.rst)| Manage route map configuration
 [**sonic_sflow**](https://github.com/ansible-collections/dellemc.enterprise_sonic/blob/main/docs/dellemc.enterprise_sonic.sonic_sflow_module.rst)| Manage sflow configuration settings
 [**sonic_ssh**](https://github.com/ansible-collections/dellemc.enterprise_sonic/blob/main/docs/dellemc.enterprise_sonic.sonic_ssh_module.rst)| Manage SSH configuration settings
+[**sonic_srv6**](https://github.com/ansible-collections/dellemc.enterprise_sonic/blob/main/docs/dellemc.enterprise_sonic.sonic_srv6_module.rst)| Manage SRv6 locators and static SIDs on SONiC
 [**sonic_ssh_server**](https://github.com/ansible-collections/dellemc.enterprise_sonic/blob/main/docs/dellemc.enterprise_sonic.sonic_ssh_server_module.rst)| Manage SSH server configurations on SONiC
 [**sonic_static_routes**](https://github.com/ansible-collections/dellemc.enterprise_sonic/blob/main/docs/dellemc.enterprise_sonic.sonic_static_routes_module.rst)| Manage static routes configuration
 [**sonic_stp**](https://github.com/ansible-collections/dellemc.enterprise_sonic/blob/main/docs/dellemc.enterprise_sonic.sonic_stp_module.rst)| Manage STP configuration
