@@ -124,7 +124,6 @@ sonic_bgp_af_tests:
                 ibgp: 3
               backup_paths:
                 compute: true
-                install: true
               redistribute:
                 - metric: "20"
                   protocol: connected
