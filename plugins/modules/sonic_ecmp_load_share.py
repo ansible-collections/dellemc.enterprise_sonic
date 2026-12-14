@@ -132,6 +132,7 @@ options:
           ipv6_flow_label:
             description:
               - Include the IPv6 flow label in the load share hash calculation.
+              - Cannot be enabled together with I(ipv6_symmetric); the switch rejects the combination.
             type: bool
             version_added: 4.2.0
   state:
