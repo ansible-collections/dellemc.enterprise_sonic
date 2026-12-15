@@ -86,6 +86,7 @@ sonic_ecmp_load_share_tests:
         ipv6_l4_dst_port: false
         ipv6_l4_src_port: false
         ipv6_next_hdr: false
+        ipv6_flow_label: true
 
   - name: test_case_06
     description: Delete specified loadshare mode configuration
@@ -101,6 +102,7 @@ sonic_ecmp_load_share_tests:
       ipv6:
         ipv6_l4_dst_port: false
         ipv6_l4_src_port: false
+        ipv6_flow_label: true
 
   - name: test_case_7
     description: Delete all loadshare mode configuration

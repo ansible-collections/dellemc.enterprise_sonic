@@ -105,6 +105,13 @@ class Bgp_afArgs(object):  # pylint: disable=R0903
                                 },
                                 'network': {'type': 'list', 'elements': 'str'},
                                 'dampening': {'type': 'bool'},
+                                'backup_paths': {
+                                    'options': {
+                                        'compute': {'type': 'bool'},
+                                        'install': {'type': 'bool'}
+                                    },
+                                    'type': 'dict'
+                                },
                                 'dup_addr_detection': {
                                     'options': {
                                         'enabled': {'type': 'bool'},

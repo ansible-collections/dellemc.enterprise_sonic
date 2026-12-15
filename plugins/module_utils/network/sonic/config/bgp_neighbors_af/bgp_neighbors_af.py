@@ -144,6 +144,7 @@ class Bgp_neighbors_af(ConfigBase):
     allowas_enabled_path = "/allow-own-as/config/enabled"
     prefix_list_in_path = "/prefix-list/config/import-policy"
     prefix_list_out_path = "/prefix-list/config/export-policy"
+    tx_add_paths_path = "/add-paths/config/tx-add-paths"
     def_policy_name_path = "/%s/config/default-policy-name"
     send_def_route_path = "/%s/config/send-default-route"
     max_prefixes_path = "/%s/prefix-limit/config/max-prefixes"
@@ -505,6 +506,10 @@ class Bgp_neighbors_af(ConfigBase):
                 if pfx_lst_cfg:
                     afi_safi['prefix-list'] = {'config': pfx_lst_cfg}
 
+                conf_tx_add_paths = conf_nei_addr_fam.get('tx_add_paths')
+                if conf_tx_add_paths:
+                    afi_safi['add-paths'] = {'config': {'tx-add-paths': conf_tx_add_paths.upper()}}
+
                 ip_dict = {}
                 ip_afi_cfg = {}
                 pfx_lmt_cfg = {}
@@ -714,9 +719,10 @@ class Bgp_neighbors_af(ConfigBase):
             conf_prefix_list_out = conf_nei_addr_fam.get('prefix_list_out')
             conf_ip_afi = conf_nei_addr_fam.get('ip_afi')
             conf_prefix_limit = conf_nei_addr_fam.get('prefix_limit')
+            conf_tx_add_paths = conf_nei_addr_fam.get('tx_add_paths')
 
             var_list = [conf_allowas_in, conf_activate, conf_fabric_external, conf_route_map, conf_route_reflector_client, conf_route_server_client,
-                        conf_prefix_list_in, conf_prefix_list_out, conf_ip_afi, conf_prefix_limit]
+                        conf_prefix_list_in, conf_prefix_list_out, conf_ip_afi, conf_prefix_limit, conf_tx_add_paths]
             if len(list(filter(lambda var: (var is None), var_list))) == len(var_list):
                 requests.append({'path': url, 'method': DELETE})
             else:
@@ -735,6 +741,7 @@ class Bgp_neighbors_af(ConfigBase):
                 self.append_delete_request(requests, conf_route_server_client, mat_nei_addr_fam, 'route_server_client', url, self.serv_client_path)
                 self.append_delete_request(requests, conf_prefix_list_in, mat_nei_addr_fam, 'prefix_list_in', url, self.prefix_list_in_path)
                 self.append_delete_request(requests, conf_prefix_list_out, mat_nei_addr_fam, 'prefix_list_out', url, self.prefix_list_out_path)
+                self.append_delete_request(requests, conf_tx_add_paths, mat_nei_addr_fam, 'tx_add_paths', url, self.tx_add_paths_path)
 
                 mat_allowas_in = mat_nei_addr_fam.get('allowas_in', None)
                 if conf_allowas_in is not None and mat_allowas_in:

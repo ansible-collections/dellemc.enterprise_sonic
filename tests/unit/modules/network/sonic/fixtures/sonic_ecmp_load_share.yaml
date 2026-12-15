@@ -319,3 +319,62 @@ overridden_01:
               ipv4-ip-proto: false
               ipv4-symmetric: false
               ipv4: ipv4
+merged_02:
+  module_args:
+    config:
+      ipv6:
+        ipv6_flow_label: true
+  existing_ecmp_load_share_config:
+    - path: "data/openconfig-loadshare-mode-ext:loadshare"
+      response:
+        code: 200
+        value:
+          openconfig-loadshare-mode-ext:loadshare:
+            ipv6-attrs:
+              config:
+                ipv6-src-ip: true
+                ipv6-dst-ip: true
+                ipv6-l4-src-port: true
+                ipv6-l4-dst-port: true
+                ipv6-next-hdr: true
+                ipv6-symmetric: false
+                ipv6-flow-label: false
+  expected_config_requests:
+    - path: "data/openconfig-loadshare-mode-ext:loadshare"
+      method: "patch"
+      data:
+        openconfig-loadshare-mode-ext:loadshare:
+          ipv6-attrs:
+            config:
+              ipv6-flow-label: true
+              ipv6: ipv6
+deleted_03:
+  module_args:
+    state: deleted
+    config:
+      ipv6:
+        ipv6_flow_label: true
+  existing_ecmp_load_share_config:
+    - path: "data/openconfig-loadshare-mode-ext:loadshare"
+      response:
+        code: 200
+        value:
+          openconfig-loadshare-mode-ext:loadshare:
+            ipv6-attrs:
+              config:
+                ipv6-src-ip: true
+                ipv6-dst-ip: true
+                ipv6-l4-src-port: true
+                ipv6-l4-dst-port: true
+                ipv6-next-hdr: true
+                ipv6-symmetric: false
+                ipv6-flow-label: true
+  expected_config_requests:
+    - path: "data/openconfig-loadshare-mode-ext:loadshare"
+      method: "patch"
+      data:
+        openconfig-loadshare-mode-ext:loadshare:
+          ipv6-attrs:
+            config:
+              ipv6-flow-label: false
+              ipv6: ipv6

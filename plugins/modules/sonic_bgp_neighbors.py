@@ -321,6 +321,34 @@ options:
                     description:
                       - Outbound route filtering policy for a peer.
                     type: str
+                  route_map:
+                    description:
+                      - Route-maps applied to the peer group in this address family (one per direction).
+                    type: list
+                    elements: dict
+                    version_added: 4.2.0
+                    suboptions:
+                      name:
+                        description:
+                          - Name of the route-map.
+                        type: str
+                        required: true
+                      direction:
+                        description:
+                          - Direction in which the route-map is applied.
+                        type: str
+                        choices: ['in', 'out']
+                        required: true
+                  tx_add_paths:
+                    description:
+                      - Use addpath to advertise additional paths to the peer group members.
+                      - C(tx_all_paths) - all paths.
+                      - C(tx_best_path_per_as) - the best path per neighbouring AS.
+                      - C(tx_all_backup_paths) - best and backup paths along with ECMP paths.
+                      - C(tx_best_and_backup_paths) - best and backup paths.
+                    type: str
+                    choices: ['tx_all_paths', 'tx_best_path_per_as', 'tx_all_backup_paths', 'tx_best_and_backup_paths']
+                    version_added: 4.2.0
       neighbors:
         description: Specifies BGP neighbor-related configurations.
         type: list

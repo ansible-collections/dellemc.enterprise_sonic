@@ -61,7 +61,8 @@ class Ecmp_load_shareArgs(object):  # pylint: disable=R0903
                         "ipv6_next_hdr": {"type": "bool"},
                         "ipv6_l4_dst_port": {"type": "bool"},
                         "ipv6_l4_src_port": {"type": "bool"},
-                        "ipv6_symmetric": {"type": "bool"}
+                        "ipv6_symmetric": {"type": "bool"},
+                        "ipv6_flow_label": {"type": "bool"}
                     },
                     "type": "dict"
                 }

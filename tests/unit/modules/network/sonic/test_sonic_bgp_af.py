@@ -94,3 +94,31 @@ class TestSonicBgpAfModule(TestSonicModule):
         self.initialize_config_requests(self.fixture_data['overridden_01']['expected_config_requests'])
         result = self.execute_module(changed=True)
         self.validate_config_requests()
+
+    def test_sonic_bgp_af_backup_paths_merged(self):
+        set_module_args(self.fixture_data['backup_paths_merged']['module_args'])
+        self.initialize_facts_get_requests(self.fixture_data['backup_paths_merged']['existing_bgp_config'])
+        self.initialize_config_requests(self.fixture_data['backup_paths_merged']['expected_config_requests'])
+        result = self.execute_module(changed=True)
+        self.validate_config_requests()
+
+    def test_sonic_bgp_af_backup_paths_deleted(self):
+        set_module_args(self.fixture_data['backup_paths_deleted']['module_args'])
+        self.initialize_facts_get_requests(self.fixture_data['backup_paths_deleted']['existing_bgp_config'])
+        self.initialize_config_requests(self.fixture_data['backup_paths_deleted']['expected_config_requests'])
+        result = self.execute_module(changed=True)
+        self.validate_config_requests()
+
+    def test_sonic_bgp_af_backup_paths_replaced(self):
+        set_module_args(self.fixture_data['backup_paths_replaced']['module_args'])
+        self.initialize_facts_get_requests(self.fixture_data['backup_paths_replaced']['existing_bgp_config'])
+        self.initialize_config_requests(self.fixture_data['backup_paths_replaced']['expected_config_requests'])
+        result = self.execute_module(changed=True)
+        self.validate_config_requests()
+
+    def test_sonic_bgp_af_backup_paths_merged_no_change(self):
+        set_module_args(self.fixture_data['backup_paths_merged_no_change']['module_args'])
+        self.initialize_facts_get_requests(self.fixture_data['backup_paths_merged_no_change']['existing_bgp_config'])
+        self.initialize_config_requests(self.fixture_data['backup_paths_merged_no_change']['expected_config_requests'])
+        result = self.execute_module(changed=False)
+        self.validate_config_requests()

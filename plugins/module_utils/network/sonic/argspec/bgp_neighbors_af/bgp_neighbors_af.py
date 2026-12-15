@@ -91,6 +91,10 @@ class Bgp_neighbors_afArgs(object):  # pylint: disable=R0903
                                 },
                                 'route_reflector_client': {'type': 'bool'},
                                 'route_server_client': {'type': 'bool'},
+                                'tx_add_paths': {
+                                    'choices': ['tx_all_paths', 'tx_best_path_per_as', 'tx_all_backup_paths', 'tx_best_and_backup_paths'],
+                                    'type': 'str'
+                                },
                                 'safi': {
                                     'choices': ['unicast', 'evpn'],
                                     'default': 'unicast',

@@ -62,6 +62,8 @@ class Bgp_afFacts(object):
         'ibgp': ['use-multiple-paths', 'ibgp', 'maximum-paths'],
         'network': ['network-config', 'network'],
         'dampening': ['route-flap-damping', 'config', 'enabled'],
+        'backup_paths_compute': ['backup-paths', 'config', 'compute'],
+        'backup_paths_install': ['backup-paths', 'config', 'install'],
         'route_advertise_list': ['l2vpn-evpn', 'openconfig-bgp-evpn-ext:route-advertise', 'route-advertise-list'],
         'rd': ['l2vpn-evpn', 'openconfig-bgp-evpn-ext:config', 'route-distinguisher'],
         'rt_in': ['l2vpn-evpn', 'openconfig-bgp-evpn-ext:config', 'import-rts'],
@@ -114,6 +116,7 @@ class Bgp_afFacts(object):
             self.update_vnis(data)
             self.update_import(data)
             self.update_dad(data)
+            self.update_backup_paths(data)
             bgp_redis_data = get_all_bgp_af_redistribute(self._module, vrf_list, self.af_redis_params_map)
             self.update_redis_data(data, bgp_redis_data)
             self.update_afis(data)
@@ -338,6 +341,17 @@ class Bgp_afFacts(object):
 
                         if dup_addr_detection:
                             af['dup_addr_detection'] = dup_addr_detection
+
+    def update_backup_paths(self, data):
+        for conf in data:
+            for af in conf.get('address_family', []):
+                backup_paths = {}
+                for option in ('compute', 'install'):
+                    value = af.pop('backup_paths_' + option, None)
+                    if value is not None:
+                        backup_paths[option] = value
+                if backup_paths:
+                    af['backup_paths'] = backup_paths
 
     def normalize_af_redis_params(self, af):
         norm_af = list()

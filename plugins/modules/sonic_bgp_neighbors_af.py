@@ -174,6 +174,16 @@ options:
                 description:
                   - Specifies a neighbor as a route-server client.
                 type: bool
+              tx_add_paths:
+                description:
+                  - Use addpath to advertise additional paths to the neighbor.
+                  - C(tx_all_paths) - all paths.
+                  - C(tx_best_path_per_as) - the best path per neighbouring AS.
+                  - C(tx_all_backup_paths) - best and backup paths along with ECMP paths.
+                  - C(tx_best_and_backup_paths) - best and backup paths.
+                type: str
+                choices: ['tx_all_paths', 'tx_best_path_per_as', 'tx_all_backup_paths', 'tx_best_and_backup_paths']
+                version_added: 4.2.0
   state:
     description:
       - Specifies the operation to be performed on the BGP process that is configured on the device.

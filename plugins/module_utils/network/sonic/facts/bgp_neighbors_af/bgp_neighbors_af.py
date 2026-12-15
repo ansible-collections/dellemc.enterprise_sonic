@@ -44,6 +44,7 @@ class Bgp_neighbors_afFacts(object):
         'out_route_name': ['apply-policy', 'export-policy'],
         'activate': 'enabled',
         'fabric_external': 'fabric-external',
+        'tx_add_paths': ['add-paths', 'tx-add-paths'],
         'prefix_list_in': ['prefix-list', 'import-policy'],
         'prefix_list_out': ['prefix-list', 'export-policy'],
         'ipv4_unicast': 'ipv4-unicast',
@@ -108,6 +109,8 @@ class Bgp_neighbors_afFacts(object):
                         norm_nei_af['route_server_client'] = False
                     norm_nei_af['route_map'] = []
                     self.fill_route_map(norm_nei_af)
+                    if norm_nei_af.get('tx_add_paths'):
+                        norm_nei_af['tx_add_paths'] = norm_nei_af['tx_add_paths'].split(':')[-1].lower()
 
                     allowas_in = {}
                     allowas_in_origin = norm_nei_af.get('allowas_in_origin', None)

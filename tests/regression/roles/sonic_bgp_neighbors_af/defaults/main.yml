@@ -442,6 +442,7 @@ sonic_bgp_neighbors_af_tests:
                   restart_timer: 5
                 prefix_list_in: p2
                 prefix_list_out: p1
+                tx_add_paths: tx_best_path_per_as
               - afi: ipv6
                 safi: unicast
                 ip_afi:
@@ -453,6 +454,7 @@ sonic_bgp_neighbors_af_tests:
                   restart_timer: 10
                 prefix_list_in: p1
                 prefix_list_out: p2
+                tx_add_paths: tx_best_and_backup_paths
               - afi: l2vpn
                 safi: evpn
                 prefix_list_in: p2
@@ -478,6 +480,7 @@ sonic_bgp_neighbors_af_tests:
                   restart_timer: 5
                 prefix_list_in: p2
                 prefix_list_out: p1
+                tx_add_paths: tx_best_path_per_as
               - afi: ipv6
                 safi: unicast
                 ip_afi:
@@ -489,6 +492,7 @@ sonic_bgp_neighbors_af_tests:
                   restart_timer: 10
                 prefix_list_in: p1
                 prefix_list_out: p2
+                tx_add_paths: tx_best_and_backup_paths
               - afi: l2vpn
                 safi: evpn
                 prefix_list_in: p2
