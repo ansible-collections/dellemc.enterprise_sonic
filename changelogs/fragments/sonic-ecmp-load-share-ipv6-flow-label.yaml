@@ -1,3 +1,0 @@
----
-minor_changes:
-  - sonic_ecmp_load_share - Add support for the IPv6 flow label hash field (ipv6_flow_label).

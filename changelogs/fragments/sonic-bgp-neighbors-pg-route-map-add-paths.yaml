@@ -1,3 +1,0 @@
----
-minor_changes:
-  - sonic_bgp_neighbors - Add support for route-maps (route_map) and addpath (tx_add_paths) in peer group address families.

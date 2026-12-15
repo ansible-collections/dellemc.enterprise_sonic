@@ -1,0 +1,3 @@
+---
+minor_changes:
+  - sonic_bgp_neighbors - Add support for route-maps (route_map) and addpath (tx_add_paths) in peer group address families (https://github.com/ansible-collections/dellemc.enterprise_sonic/pull/645).

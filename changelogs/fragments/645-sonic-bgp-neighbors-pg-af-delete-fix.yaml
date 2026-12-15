@@ -1,0 +1,3 @@
+---
+bugfixes:
+  - sonic_bgp_neighbors - Fix deleted state removing a whole peer group address family when none of the specified attributes are configured but the address family has other configuration (https://github.com/ansible-collections/dellemc.enterprise_sonic/pull/645).

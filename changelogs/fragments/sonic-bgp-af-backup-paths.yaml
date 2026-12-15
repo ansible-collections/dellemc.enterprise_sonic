@@ -1,3 +1,0 @@
----
-minor_changes:
-  - sonic_bgp_af - Add support for BGP backup paths (backup_paths compute and install) in the IPv4 and IPv6 unicast address families.
