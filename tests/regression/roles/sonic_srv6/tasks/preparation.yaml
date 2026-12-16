@@ -1,0 +1,6 @@
+---
+- name: Delete SRv6 configuration
+  sonic_srv6:
+    config: {}
+    state: deleted
+  failed_when: false

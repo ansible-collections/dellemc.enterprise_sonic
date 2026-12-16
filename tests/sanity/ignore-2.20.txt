@@ -75,6 +75,7 @@ plugins/action/radius_server.py action-plugin-docs
 plugins/action/roce.py action-plugin-docs
 plugins/action/route_maps.py action-plugin-docs
 plugins/action/sflow.py action-plugin-docs
+plugins/action/srv6.py action-plugin-docs
 plugins/action/ssh.py action-plugin-docs
 plugins/action/ssh_server.py action-plugin-docs
 plugins/action/static_routes.py action-plugin-docs
